@@ -1,0 +1,19 @@
+[package]
+name = "entsoe"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.85"
+description = "The ENTSO-E Transparency Platform for Rust: typed queries and market documents (IEC 62325-451-6) for day-ahead prices, load and generation"
+documentation = "https://docs.rs/entsoe"
+repository = "https://github.com/hupe1980/entsoe"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+keywords = ["entsoe", "energy", "electricity", "transparency", "iec-62325"]
+categories = ["parser-implementations", "science", "no-std"]
+include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
