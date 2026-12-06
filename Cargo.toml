@@ -1,19 +1,109 @@
 [package]
 name = "entsoe"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
-description = "The ENTSO-E Transparency Platform for Rust: typed queries and market documents (IEC 62325-451-6) for day-ahead prices, load and generation"
+rust-version = "1.86"
+description = "ENTSO-E for Rust: Transparency Platform day-ahead prices, load and generation as exact, interval-correct series (sans-IO core, async client), and the ESS 2.3 schedule writer. Not affiliated with ENTSO-E."
+homepage = "https://hupe1980.github.io/entsoe/"
 documentation = "https://docs.rs/entsoe"
 repository = "https://github.com/hupe1980/entsoe"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-keywords = ["entsoe", "energy", "electricity", "transparency", "iec-62325"]
-categories = ["parser-implementations", "science", "no-std"]
-include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+keywords = ["entsoe", "electricity", "energy", "day-ahead", "iec-62325"]
+categories = ["api-bindings", "parser-implementations", "science", "no-std"]
+# Fixtures stay out of the published crate.
+include = ["/src", "/examples", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
 
 [dependencies]
+jiff = { version = "1.1", default-features = false }
+rust_decimal = { version = "1.43", default-features = false }
+quick-xml = { version = "0.42", optional = true }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2"], optional = true }
+tokio = { version = "1.54", default-features = false, features = ["time"], optional = true }
+serde = { version = "1", default-features = false, features = ["derive"], optional = true }
+tracing = { version = "0.1", default-features = false, features = ["std"], optional = true }
+
+[dev-dependencies]
+jiff = { version = "1.1", features = ["tzdb-bundle-always"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "test-util"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[features]
+default = ["transparency"]
+# The standard library for the value types. Without any feature the crate is the value types
+# alone: no_std, no allocation.
+std = ["jiff/std", "rust_decimal/std"]
+# The Transparency Platform: queries (L1) and the reader of its answers (L2).
+transparency = ["std", "dep:quick-xml"]
+# The ESS 2.3 schedule writer (`entsoe::schedule`): the schedules a balancing-group manager sends
+# its TSO. Needs neither the reader nor the client.
+schedule = ["std"]
+# The async HTTP client (L3): rustls on aws-lc-rs, the OS trust store.
+client = ["transparency", "dep:reqwest", "dep:tokio"]
+# Serialize/Deserialize on the value types and Serialize on series.
+serde = ["dep:serde", "jiff/serde", "rust_decimal/serde-str"]
+# Client events (request, retry, wait, re-split), never with the token.
+tracing = ["client", "dep:tracing"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[[example]]
+name = "prices"
+required-features = ["client"]
+
+[[example]]
+name = "sans_io"
+required-features = ["transparency"]
+
+[[example]]
+name = "schedule"
+required-features = ["schedule"]
+
+[[example]]
+name = "dump"
+required-features = ["transparency"]
+
+[[test]]
+name = "schedule"
+required-features = ["schedule"]
+
+[[test]]
+name = "client"
+required-features = ["client"]
+
+[workspace]
+members = ["xtask"]
+exclude = ["fuzz"]
 
 [lints.rust]
-unsafe_code = "forbid"
+# The library forbids unsafe code (src/lib.rs); tests/memory.rs needs it for a counting allocator.
+unsafe_code = "deny"
 missing_docs = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(docsrs)", "cfg(fuzzing)"] }
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+arithmetic_side_effects = "warn"
+
+[[test]]
+name = "fixtures"
+required-features = ["transparency"]
+
+[[test]]
+name = "hostile"
+required-features = ["transparency"]
+
+[[test]]
+name = "query"
+required-features = ["transparency"]
+
+[[test]]
+name = "memory"
+required-features = ["transparency"]

@@ -1,5 +1,8 @@
 /target/
 
+# ENTSO-E's published files, downloaded by `just reference`.
+/reference
+
 # Internal design notes and feature specifications: local only, like every sibling.
 /concepts/
 /specs/
@@ -13,3 +16,11 @@
 
 # Bug reports and feature requests for upstream tools, collected while working: local only.
 /FEEDBACK_*.md
+
+# cargo-fuzz output.
+/fuzz/target/
+/fuzz/artifacts/
+/fuzz/corpus/
+
+# The built documentation site.
+/site/public/

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": {{ config.title | json_encode | safe }},
+      "url": {{ (config.base_url ~ "/") | json_encode | safe }},
+      "description": {{ config.description | json_encode | safe }},
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": {{ config.extra.crate_name | json_encode | safe }},
+      "description": {{ config.description | json_encode | safe }},
+      "codeRepository": {{ config.extra.repository | json_encode | safe }},
+      "programmingLanguage": "Rust",
+      "runtimePlatform": "Rust {{ config.extra.msrv }} or newer",
+      "author": { "@type": "Person", "name": {{ config.author | json_encode | safe }}, "url": "https://github.com/hupe1980" },
+      "isAccessibleForFree": true,
+      "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
+      "url": {{ (config.base_url ~ "/") | json_encode | safe }},
+      "keywords": "ENTSO-E, Transparency Platform, day-ahead prices, electricity prices, load, generation, bidding zones, market day, EIC, IEC 62325, ESS, schedules, Fahrplan, balancing group, TSO, open energy data, Europe, Rust, async, sans-IO, entsoe-py"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in section.extra.faq %}{
+          "@type": "Question",
+          "name": {{ item.q | json_encode | safe }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ item.a | json_encode | safe }} }
+        }{% if not loop.last %},{% endif %}{% endfor %}
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Rust crate · European electricity data · MIT or Apache-2.0</p>
+    <h1>Europe's electricity market, <span class="accent">in Rust</span></h1>
+    <p class="lede">Day-ahead prices, load and generation for every European bidding zone from
+      the ENTSO-E Transparency Platform: every series as published, each point with its interval
+      and exact value. A sans-IO core for any HTTP stack, an async client that respects the
+      platform's limits, and a writer for the ESS schedules balancing groups send their TSO.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ get_url(path='@/docs/getting-started.md') }}">Get started</a>
+      <a class="btn" href="{{ get_url(path='@/docs/the-platform.md') }}">The platform's quirks</a>
+      <a class="btn" href="{{ config.extra.repository }}">GitHub</a>
+    </div>
+    <pre class="install"><code>cargo add entsoe --features client</code></pre>
+    <p class="muted">Not affiliated with or endorsed by ENTSO-E.</p>
+  </section>
+
+  <ul class="stats" aria-label="At a glance">
+    {% for s in section.extra.stats %}<li><strong>{{ s.value }}</strong><span>{{ s.label }}</span></li>{% endfor %}
+  </ul>
+
+  <section aria-labelledby="how">
+    <h2 id="how">From a question to a series</h2>
+    <ol class="steps">
+      <li><strong><code>Query</code></strong><span>one constructor per data item, with the parameter names that item wants and the day-ahead coupling by default</span></li>
+      <li><strong><code>Request</code></strong><span>the range cut into pieces the platform accepts; URLs without the token</span></li>
+      <li><strong><code>Client</code></strong><span>token in a header, 300 requests a minute, retries, paging, re-splitting when a period is too long</span></li>
+      <li><strong><code>xml::read</code></strong><span>streaming and bounded: one series at a time, strict where meaning is at stake</span></li>
+      <li><strong><code>Series</code></strong><span>clipped to your range, joined across pieces, each point a start, an end and a <code>Decimal</code></span></li>
+    </ol>
+  </section>
+
+  <div class="split">
+    <section>
+      <h2 id="fetch">Fetch prices</h2>
+      <p>One call: the client splits, pages, retries, clips and joins.</p>
+{{ load_data(path="includes/snippet-fetch.md", format="plain") | markdown | safe }}
+    </section>
+    <section>
+      <h2 id="sans-io">Or bring your own HTTP</h2>
+      <p>The requests and the reader do no I/O.</p>
+{{ load_data(path="includes/snippet-sans-io.md", format="plain") | markdown | safe }}
+    </section>
+  </div>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Built for the platform as it is</h2>
+    <div class="grid features">
+      <div class="card"><h3>Every series, kept apart</h3><p>A zone can publish the coupling's price and a second auction, or 15-, 30- and 60-minute prices side by side. Each series keeps its identity; nothing is merged by timestamp.</p></div>
+      <div class="card"><h3>Intervals, not timestamps</h3><p>Each point has a start and an end in UTC. Market days in CET/CEST without a time zone database; days, weeks and months step in the local calendar across summer time.</p></div>
+      <div class="card"><h3>Exact, never lossy</h3><p><code>104.90</code> stays <code>104.90</code>. <code>A03</code> curves are filled as the standard says and never across a gap; a gap stays a gap.</p></div>
+      <div class="card"><h3>The platform's limits, handled</h3><p>Pieces of each item's longest period, 300 requests a minute shared by clones, <code>Retry-After</code>, no retry into a ban, paging with <code>offset</code>, re-splitting on "period too long".</p></div>
+      <div class="card"><h3>Hostile input is normal</h3><p>Every document is bounded, <code>DOCTYPE</code> is refused, and malformed data are an error that names the series, Period and position. Every parser is fuzzed.</p></div>
+      <div class="card"><h3>The token stays in the header</h3><p>Never in a URL, an error, <code>Debug</code> or a log line. HTTPS only, no redirects, rustls with the OS trust store.</p></div>
+      <div class="card"><h3>Schedules the TSO accepts</h3><p>The ESS 2.3 <code>ScheduleMessage</code> for internal trades, every rule checked before a byte is written: quarter hours, revisions, EIC kinds and check characters. <a href="{{ get_url(path='@/docs/schedules.md') }}">Schedules →</a></p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="items">
+    <h2 id="items">What you can ask for</h2>
+    <p>Three data items with their own constructors, every other through a raw query, and one
+      document written:</p>
+    <ul class="chips">{% for k in section.extra.items %}<li>{{ k }}</li>{% endfor %}</ul>
+    <p><a href="{{ get_url(path='@/docs/queries.md') }}">Queries, areas and ranges →</a></p>
+  </section>
+
+  <section aria-labelledby="docs">
+    <h2 id="docs">Documentation</h2>
+    <div class="grid">
+      {% set docs = get_section(path="docs/_index.md") %}
+      {% for p in docs.pages %}
+      <a class="card card-link" href="{{ p.permalink }}"><h3>{{ p.title }}</h3><p>{{ p.description }}</p></a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section aria-labelledby="faq" class="faq">
+    <h2 id="faq">Questions</h2>
+    {% for item in section.extra.faq %}
+    <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+    {% endfor %}
+  </section>
+
+  <section class="closing">
+    <h2>Start with one market day</h2>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ get_url(path='@/docs/getting-started.md') }}">Get started</a>
+      <a class="btn" href="{{ config.extra.docs_rs }}">API reference</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

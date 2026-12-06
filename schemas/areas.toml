@@ -1,0 +1,222 @@
+# Which areas get a named constant. The EIC is checked against ENTSO-E's EIC list
+# (Y_eicCodes.csv) by `cargo xtask codegen`; the name comes from there unless `name`
+# gives the one people use (the EIC list keeps historic names such as FYROM).
+# `code` is the constant's name and what `Area::from_str` accepts.
+
+# SDAC bidding zones
+[[area]]
+code = "AT"
+eic = "10YAT-APG------L"
+[[area]]
+code = "BE"
+eic = "10YBE----------2"
+[[area]]
+code = "BG"
+eic = "10YCA-BULGARIA-R"
+[[area]]
+code = "HR"
+eic = "10YHR-HEP------M"
+[[area]]
+code = "CZ"
+name = "Czechia"
+eic = "10YCZ-CEPS-----N"
+[[area]]
+code = "DE_LU"
+name = "Germany-Luxembourg"
+eic = "10Y1001A1001A82H"
+[[area]]
+code = "DK1"
+eic = "10YDK-1--------W"
+[[area]]
+code = "DK2"
+eic = "10YDK-2--------M"
+[[area]]
+code = "EE"
+eic = "10Y1001A1001A39I"
+[[area]]
+code = "FI"
+eic = "10YFI-1--------U"
+[[area]]
+code = "FR"
+eic = "10YFR-RTE------C"
+[[area]]
+code = "GR"
+eic = "10YGR-HTSO-----Y"
+[[area]]
+code = "HU"
+eic = "10YHU-MAVIR----U"
+[[area]]
+code = "IT_NORD"
+eic = "10Y1001A1001A73I"
+[[area]]
+code = "IT_CNOR"
+eic = "10Y1001A1001A70O"
+[[area]]
+code = "IT_CSUD"
+eic = "10Y1001A1001A71M"
+[[area]]
+code = "IT_SUD"
+eic = "10Y1001A1001A788"
+[[area]]
+code = "IT_CALA"
+eic = "10Y1001C--00096J"
+[[area]]
+code = "IT_SICI"
+eic = "10Y1001A1001A75E"
+[[area]]
+code = "IT_SARD"
+eic = "10Y1001A1001A74G"
+[[area]]
+code = "LV"
+eic = "10YLV-1001A00074"
+[[area]]
+code = "LT"
+eic = "10YLT-1001A0008Q"
+[[area]]
+code = "NL"
+eic = "10YNL----------L"
+[[area]]
+code = "NO1"
+name = "Norway NO1"
+eic = "10YNO-1--------2"
+[[area]]
+code = "NO2"
+name = "Norway NO2"
+eic = "10YNO-2--------T"
+[[area]]
+code = "NO3"
+name = "Norway NO3"
+eic = "10YNO-3--------J"
+[[area]]
+code = "NO4"
+name = "Norway NO4"
+eic = "10YNO-4--------9"
+[[area]]
+code = "NO5"
+name = "Norway NO5"
+eic = "10Y1001A1001A48H"
+[[area]]
+code = "PL"
+eic = "10YPL-AREA-----S"
+[[area]]
+code = "PT"
+eic = "10YPT-REN------W"
+[[area]]
+code = "RO"
+eic = "10YRO-TEL------P"
+[[area]]
+code = "SE1"
+name = "Sweden SE1"
+eic = "10Y1001A1001A44P"
+[[area]]
+code = "SE2"
+name = "Sweden SE2"
+eic = "10Y1001A1001A45N"
+[[area]]
+code = "SE3"
+name = "Sweden SE3"
+eic = "10Y1001A1001A46L"
+[[area]]
+code = "SE4"
+name = "Sweden SE4"
+eic = "10Y1001A1001A47J"
+[[area]]
+code = "SK"
+name = "Slovakia"
+eic = "10YSK-SEPS-----K"
+[[area]]
+code = "SI"
+eic = "10YSI-ELES-----O"
+[[area]]
+code = "ES"
+eic = "10YES-REE------0"
+
+# Bidding zones outside SDAC
+[[area]]
+code = "CH"
+eic = "10YCH-SWISSGRIDZ"
+[[area]]
+code = "GB"
+eic = "10YGB----------A"
+[[area]]
+code = "IE_SEM"
+name = "Ireland (SEM)"
+eic = "10Y1001A1001A59C"
+[[area]]
+code = "RS"
+eic = "10YCS-SERBIATSOV"
+[[area]]
+code = "ME"
+eic = "10YCS-CG-TSO---S"
+[[area]]
+code = "MK"
+name = "North Macedonia"
+eic = "10YMK-MEPSO----8"
+[[area]]
+code = "AL"
+eic = "10YAL-KESH-----5"
+[[area]]
+code = "BA"
+eic = "10YBA-JPCC-----D"
+[[area]]
+code = "XK"
+name = "Kosovo"
+eic = "10Y1001C--00100H"
+[[area]]
+code = "MD"
+eic = "10Y1001A1001A990"
+[[area]]
+code = "TR"
+name = "Türkiye"
+eic = "10YTR-TEIAS----W"
+[[area]]
+code = "CY"
+eic = "10YCY-1001A0003J"
+[[area]]
+code = "MT"
+name = "Malta"
+eic = "10Y1001A1001A93C"
+
+# Retired bidding zones
+[[area]]
+code = "DE_AT_LU"
+name = "Germany-Austria-Luxembourg"
+eic = "10Y1001A1001A63L"
+valid_until = "2018-09-30"
+
+# Member states and control areas that are not bidding zones of their own
+[[area]]
+code = "DE"
+eic = "10Y1001A1001A83F"
+[[area]]
+code = "DK"
+eic = "10Y1001A1001A65H"
+[[area]]
+code = "IT"
+eic = "10YIT-GRTN-----B"
+[[area]]
+code = "NO"
+eic = "10YNO-0--------C"
+[[area]]
+code = "SE"
+eic = "10YSE-1--------K"
+[[area]]
+code = "IE"
+eic = "10YIE-1001A00010"
+[[area]]
+code = "LU"
+eic = "10YLU-CEGEDEL-NQ"
+[[area]]
+code = "DE_50HZ"
+eic = "10YDE-VE-------2"
+[[area]]
+code = "DE_AMPRION"
+name = "Germany Amprion"
+eic = "10YDE-RWENET---I"
+[[area]]
+code = "DE_TENNET"
+name = "Germany TenneT"
+eic = "10YDE-EON------1"
+[[area]]
+code = "DE_TRANSNETBW"
+eic = "10YDE-ENBW-----N"

@@ -1,0 +1,21 @@
+# entsoe
+
+> entsoe is a Rust library for the ENTSO-E Transparency Platform's RESTful API (web-api.tp.entsoe.eu): day-ahead prices (12.1.D, A44), actual total load (6.1.A, A65), actual generation per production type (16.1.B&C, A75) and any other data item through Query::raw. It returns every published series with its identity (business type, domains, contract type, sequence, production type), each point with start, end (jiff::Timestamp, UTC) and exact rust_decimal::Decimal value, A03 curves filled within Periods, clipped to the requested range. Layers: no_std value types (TimeRange with CET market days, Resolution, Eic, Area constants for European bidding zones, generated ENTSO-E code lists); sans-IO queries (Query::requests() splits by each item's longest period, URLs without the token); a streaming bounded XML reader (xml::read); and an async client (feature client: token in the SECURITY_TOKEN header, 300 requests/min limiter, retries, offset paging, re-splitting on "period too long", clipping and joining). With the feature schedule it also writes the ESS 2.3 ScheduleMessage of internal trades within a German control area (entsoe::schedule: ScheduleMessage, TradeSeries, Quantity in kW written as MW, every profile rule checked before writing, valid against the ESS 2.3 DTD and XSD). Not affiliated with or endorsed by ENTSO-E. Licence: MIT OR Apache-2.0.
+
+## Docs
+
+- [Getting started](https://hupe1980.github.io/entsoe/docs/getting-started/): token, install, fetch day-ahead prices, load and generation, errors
+- [Queries](https://hupe1980.github.io/entsoe/docs/queries/): data items and parameters, areas and EICs, market days and ranges, request splitting, raw queries
+- [Reading answers](https://hupe1980.github.io/entsoe/docs/reading/): series identity, Periods and points, A03, gaps, clipping, strict checks, limits, own HTTP stack
+- [The client](https://hupe1980.github.io/entsoe/docs/client/): what fetch does, settings, transport, tracing
+- [The platform's quirks](https://hupe1980.github.io/entsoe/docs/the-platform/): several series per zone, whole market days, UTC months, paging, reason code 999, resolutions, gaps
+- [Schedules](https://hupe1980.github.io/entsoe/docs/schedules/): the ESS 2.3 schedule writer (feature schedule), the rules it checks, the caller's part
+- [Security and terms](https://hupe1980.github.io/entsoe/docs/security/): token handling, transport, hostile input, unsigned data, terms of use and the free re-use list
+- [Glossary](https://hupe1980.github.io/entsoe/docs/glossary/): ENTSO-E, bidding zone, market day, EIC, data item, curve type, resolution, SDAC, TSO, balancing group, ESS
+- [Status](https://hupe1980.github.io/entsoe/docs/status/): what is supported and how correctness is checked
+
+## Optional
+
+- [API reference](https://docs.rs/entsoe)
+- [Source code](https://github.com/hupe1980/entsoe)
+- [crates.io](https://crates.io/crates/entsoe)

@@ -1,0 +1,11 @@
+These files are the example answers of the ENTSO-E Transparency Platform's RESTful API guide
+(the Publication and Generation-Load documents), with every value inside a <Point> other than
+its position replaced by `cargo xtask scramble`.
+
+The replacement keeps each value's sign, number of integer digits and scale; zero stays zero.
+It is derived from a hash of the file name and the element's index, not from the original value,
+so the original cannot be recovered. Structure, times, codes, identifiers and positions are the
+platform's own, byte for byte.
+
+The values are therefore not ENTSO-E data and must not be used as such. SOURCE.sha256 holds the
+SHA-256 of each original file, to show which answer each fixture came from.

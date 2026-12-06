@@ -1,116 +1,99 @@
-//! The ENTSO-E Transparency Platform for Rust.
+//! European electricity market data for Rust: day-ahead prices, load and generation from the
+//! ENTSO-E Transparency Platform as exact, interval-correct series; and the ESS 2.3 schedules
+//! balancing groups send their TSO (module `schedule`, feature `schedule`).
 //!
-//! This first release holds the document types of the first scope and the time
-//! resolutions the platform uses, from the code lists of the ENTSO-E EDI library. Queries
-//! and the parsers for `Publication_MarketDocument` and `GL_MarketDocument`
-//! (IEC 62325-451-6) follow.
+//! ```no_run
+//! # #[cfg(feature = "client")]
+//! # async fn run() -> Result<(), entsoe::Error> {
+//! use entsoe::{Area, Client, Query, TimeRange};
+//! use entsoe::jiff::civil::date;
+//!
+//! let client = Client::from_env()?; // ENTSOE_TOKEN
+//! let day = TimeRange::market_day(date(2026, 12, 5));
+//! for series in client.fetch(&Query::day_ahead_prices(Area::DE_LU, day)).await? {
+//!     for point in series.points() {
+//!         println!("{} {}", point.start, point.value); // 2026-12-04T23:00:00Z 104.90
+//!     }
+//! }
+//! # Ok(()) }
+//! ```
+//!
+//! # Layers
+//!
+//! | Layer | Feature | What |
+//! |---|---|---|
+//! | values | none (`no_std`, no allocation) | [`TimeRange`], [`Resolution`], [`Eic`], [`Area`], the code lists such as [`PsrType`] |
+//! | queries | `transparency` (default) | [`Query`] builds the platform's requests, split by each item's longest period; no I/O |
+//! | reader | `transparency` (default) | [`xml::read`] turns an answer's bytes into [`xml::Series`], streaming and bounded |
+//! | client | `client` | [`Client::fetch`]: the token in a header, a rate limiter, retries, paging, re-splitting, clipping and joining |
+//! | schedules | `schedule` | `schedule::ScheduleMessage`: the ESS 2.3 schedule a balancing-group manager sends its TSO; written, every rule checked first |
+//!
+//! With your own HTTP stack, use the first three: build the requests, send them with the token
+//! in the [`TOKEN_HEADER`] header, and read the answers.
+//!
+//! # What you get
+//!
+//! - Every series the platform published, with its identity (business type, domains, contract
+//!   type, sequence, production type, …). Nothing is merged, resampled or filled; a gap between
+//!   two Periods stays a gap.
+//! - Values as [`Decimal`], exactly as published (`104.90` stays `104.90`).
+//! - Times as [`jiff::Timestamp`]s in UTC; each point has its start and end.
+//!
+//! # The data's terms
+//!
+//! The data come from the ENTSO-E Transparency Platform under its terms of use; show
+//! [`ATTRIBUTION`] where you show them. This crate is not affiliated with or endorsed by ENTSO-E.
+//!
+//! Documents from the platform are not signed: what you read is what the TLS connection
+//! delivered. Treat the values as published data, not as evidence.
 #![no_std]
 #![forbid(unsafe_code)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing))]
 
-/// A Transparency Platform document type (code list `DocumentType`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
-pub enum DocumentType {
-    /// `A44`: price document, for example the day-ahead prices.
-    PriceDocument,
-    /// `A65`: system total load.
-    SystemTotalLoad,
-    /// `A75`: actual generation per production type.
-    ActualGenerationPerType,
-}
+#[cfg(feature = "std")]
+extern crate std;
 
-impl DocumentType {
-    /// The code on the wire.
-    pub const fn code(self) -> &'static str {
-        match self {
-            Self::PriceDocument => "A44",
-            Self::SystemTotalLoad => "A65",
-            Self::ActualGenerationPerType => "A75",
-        }
-    }
+pub use jiff;
+pub use rust_decimal::Decimal;
 
-    /// The document type for a code, or `None` for a code this release does not model.
-    pub fn from_code(code: &str) -> Option<Self> {
-        match code {
-            "A44" => Some(Self::PriceDocument),
-            "A65" => Some(Self::SystemTotalLoad),
-            "A75" => Some(Self::ActualGenerationPerType),
-            _ => None,
-        }
-    }
-}
+pub mod area;
+pub mod code;
+mod error;
+mod time;
 
-/// The resolution of a time series period: the length of one position.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
-pub enum Resolution {
-    /// `PT15M`: a quarter hour.
-    QuarterHour,
-    /// `PT30M`: half an hour.
-    HalfHour,
-    /// `PT60M`: an hour.
-    Hour,
-}
+#[cfg(feature = "client")]
+#[cfg_attr(docsrs, doc(cfg(feature = "client")))]
+mod client;
+#[cfg(feature = "transparency")]
+mod query;
+#[cfg(feature = "schedule")]
+#[cfg_attr(docsrs, doc(cfg(feature = "schedule")))]
+pub mod schedule;
+#[cfg(feature = "transparency")]
+#[cfg_attr(docsrs, doc(cfg(feature = "transparency")))]
+pub mod xml;
 
-impl Resolution {
-    /// Parses the ISO 8601 duration the platform writes (`PT15M`, `PT30M`, `PT60M`).
-    ///
-    /// Returns `None` for anything else, including equivalent spellings such as `PT1H`
-    /// that the platform does not send.
-    pub fn parse(text: &str) -> Option<Self> {
-        match text {
-            "PT15M" => Some(Self::QuarterHour),
-            "PT30M" => Some(Self::HalfHour),
-            "PT60M" => Some(Self::Hour),
-            _ => None,
-        }
-    }
+pub use area::{Area, Eic};
+pub use code::{
+    AuctionType, BusinessType, Code, ContractType, Currency, CurveType, DocumentType, ObjectAggregation,
+    ProcessType, PsrType, UnitOfMeasure,
+};
+pub use error::ParseError;
+pub use time::{Resolution, TimeRange};
 
-    /// The duration as written on the wire.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::QuarterHour => "PT15M",
-            Self::HalfHour => "PT30M",
-            Self::Hour => "PT60M",
-        }
-    }
+#[cfg(feature = "client")]
+pub use client::{Client, ClientBuilder, Token};
+#[cfg(feature = "transparency")]
+pub use error::Error;
+#[cfg(feature = "transparency")]
+pub use query::{Query, Request};
 
-    /// The length of one position in minutes.
-    pub const fn minutes(self) -> u32 {
-        match self {
-            Self::QuarterHour => 15,
-            Self::HalfHour => 30,
-            Self::Hour => 60,
-        }
-    }
-}
+/// The source line the platform's terms of use ask for wherever the data are shown.
+pub const ATTRIBUTION: &str = "Source: ENTSO-E Transparency Platform";
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/// The HTTP header that carries the token. Send the token there, never in the URL.
+pub const TOKEN_HEADER: &str = "SECURITY_TOKEN";
 
-    #[test]
-    fn document_types_round_trip() {
-        for t in [
-            DocumentType::PriceDocument,
-            DocumentType::SystemTotalLoad,
-            DocumentType::ActualGenerationPerType,
-        ] {
-            assert_eq!(DocumentType::from_code(t.code()), Some(t));
-        }
-        for code in ["", "a44", "A44 ", "A99"] {
-            assert_eq!(DocumentType::from_code(code), None, "{code}");
-        }
-    }
-
-    #[test]
-    fn resolutions_round_trip() {
-        for r in [Resolution::QuarterHour, Resolution::HalfHour, Resolution::Hour] {
-            assert_eq!(Resolution::parse(r.as_str()), Some(r));
-        }
-        assert_eq!(Resolution::Hour.minutes(), 60);
-        for text in ["", "PT1H", "PT15m", "P1D", "PT15M "] {
-            assert_eq!(Resolution::parse(text), None, "{text}");
-        }
-    }
-}
+/// The platform's API endpoint.
+pub const BASE_URL: &str = "https://web-api.tp.entsoe.eu/api";

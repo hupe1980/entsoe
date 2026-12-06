@@ -10,12 +10,21 @@ ignore = []
 
 [licenses]
 # Exactly what the graph needs; a new licence is added deliberately, never by wildcard.
-allow = ["MIT", "Apache-2.0"]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",        # aws-lc-sys (client)
+    "ISC",                 # aws-lc-rs, rustls-webpki, untrusted (client)
+    "Unicode-3.0",         # ICU crates under url (client), unicode-ident (build)
+    "CDLA-Permissive-2.0", # webpki-root-certs (client)
+]
 confidence-threshold = 0.93
 
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# The TLS stack is rustls on aws-lc-rs; ring must not come back through a feature.
+deny = [{ name = "ring" }, { name = "openssl" }, { name = "openssl-sys" }, { name = "native-tls" }]
 
 [sources]
 unknown-registry = "deny"

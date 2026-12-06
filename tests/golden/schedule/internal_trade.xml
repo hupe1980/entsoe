@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ScheduleMessage DtdVersion="2" DtdRelease="3">
+<MessageIdentification v="Schedule20260329"/><MessageVersion v="1"/>
+<MessageType v="A01"/><ProcessType v="A17"/><ScheduleClassificationType v="A01"/>
+<SenderIdentification v="11XSUEDWESTSTRO8" codingScheme="A01"/><SenderRole v="A08"/>
+<ReceiverIdentification v="10XDE-EON-NETZ-C" codingScheme="A01"/><ReceiverRole v="A04"/>
+<MessageDateTime v="2026-03-28T12:00:00Z"/><ScheduleTimeInterval v="2026-03-28T23:00Z/2026-03-29T22:00Z"/>
+<ScheduleTimeSeries>
+<SendersTimeSeriesIdentification v="Trade1"/><SendersTimeSeriesVersion v="1"/>
+<BusinessType v="A02"/><Product v="8716867000016"/><ObjectAggregation v="A01"/>
+<InArea v="10YDE-EON------1" codingScheme="A01"/><OutArea v="10YDE-EON------1" codingScheme="A01"/>
+<InParty v="11XENERGIE2----H" codingScheme="A01"/><OutParty v="11XSUEDWESTSTRO8" codingScheme="A01"/>
+<MeasurementUnit v="MAW"/><Period><TimeInterval v="2026-03-28T23:00Z/2026-03-29T22:00Z"/><Resolution v="PT15M"/>
+<Interval><Pos v="1"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="2"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="3"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="4"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="5"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="6"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="7"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="8"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="9"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="10"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="11"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="12"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="13"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="14"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="15"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="16"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="17"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="18"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="19"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="20"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="21"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="22"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="23"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="24"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="25"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="26"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="27"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="28"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="29"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="30"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="31"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="32"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="33"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="34"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="35"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="36"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="37"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="38"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="39"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="40"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="41"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="42"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="43"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="44"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="45"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="46"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="47"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="48"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="49"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="50"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="51"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="52"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="53"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="54"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="55"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="56"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="57"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="58"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="59"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="60"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="61"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="62"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="63"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="64"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="65"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="66"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="67"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="68"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="69"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="70"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="71"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="72"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="73"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="74"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="75"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="76"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="77"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="78"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="79"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="80"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="81"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="82"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="83"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="84"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="85"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="86"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="87"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="88"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="89"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="90"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="91"/><Qty v="3500.043"/></Interval>
+<Interval><Pos v="92"/><Qty v="3500.043"/></Interval>
+</Period></ScheduleTimeSeries>
+</ScheduleMessage>

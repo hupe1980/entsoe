@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
 jobs:
   rust:
     runs-on: ubuntu-latest
@@ -16,22 +20,83 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.85.0 --profile minimal
-      - run: cargo +1.85.0 test --locked
-      - run: cargo test --locked
+      # The declared minimum toolchain builds the library with every feature.
+      - run: rustup toolchain install 1.86.0 --profile minimal
+      - run: cargo +1.86.0 build --locked -p entsoe --all-features
+      - run: cargo +1.86.0 build --locked -p entsoe --no-default-features
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo test --locked --release --test memory
       - run: cargo fmt --all --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo doc --locked --no-deps
+      - run: cargo clippy --locked --workspace --all-targets --all-features
+      # Each feature on its own builds without warnings.
+      - run: |
+          for f in "" "std" "serde" "std,serde" "transparency" "schedule" "client" "tracing"; do
+            cargo clippy --locked -p entsoe --no-default-features --features "$f"
+          done
+      - run: cargo doc --locked --no-deps --all-features
         env:
           RUSTDOCFLAGS: -Dwarnings
+      # The value types build for a microcontroller: no std, no allocator.
       - run: rustup target add thumbv7em-none-eabihf
-      - run: cargo check --locked --lib --target thumbv7em-none-eabihf
-      - run: cargo package --locked
+      - run: cargo build --locked -p entsoe --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo build --locked -p entsoe --no-default-features --features serde --target thumbv7em-none-eabihf
+      - run: cargo package --locked -p entsoe
 
+  # Licences, advisories, sources, banned crates; and no `ring` in the client's tree.
   deny:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      - run: cargo install --locked cargo-deny@0.20.2
+      - run: cargo deny --locked --all-features check
+      - run: test -z "$(cargo tree --locked --all-features -e normal -i ring 2>/dev/null)"
+
+  # The generated code against ENTSO-E's published files, the fixtures against the XSDs, and the
+  # schedule writer's outputs against the ESS 2.3 DTD and XSD.
+  # The XSD package and the code list are pinned by digest; the EIC list is the live one, so
+  # a renamed area shows up here as a diff to regenerate, and a newly published code that breaks
+  # the EIC rules as a failing eic_list test.
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get install -y --no-install-recommends libxml2-utils
+      - run: cargo install --locked just@1.43.0
+      - run: just reference
+      - run: cargo xtask codegen --check
+      - run: cargo test --test eic_list
+      - run: just fixtures-valid
+      - run: just schedule-valid
+
+  # Every point against entsoe-py 1.0.0's parser on the same bytes (constitution IV).
+  oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.9.5
+      - run: cargo install --locked just@1.43.0
+      - run: just oracle
+
+  # Each fuzz target for a minute: a smoke test, not a campaign.
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo +nightly install --locked cargo-fuzz@0.13.2
+      - name: fuzz
+        working-directory: fuzz
+        env:
+          RUSTFLAGS: ""
+        run: |
+          for t in read values ack schedule; do
+            cargo +nightly fuzz run "$t" -- -max_total_time=60 -timeout=20
+          done
